@@ -1,0 +1,13 @@
+# données et modèles (trop volumineux)
+/data/raw/*
+/data/processed/*
+!/data/**/.gitkeep
+*.pkl
+*.joblib
+*.keras
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.DS_Store
