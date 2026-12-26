@@ -15,3 +15,7 @@ CV_FOLDS = 3
 TARGET = "Label"
 VARIANTS = ("nopca", "pca")
 SCORING = {"binary": "f1", "multiclass": "f1_macro"}
+
+QUASI_CONSTANT = 0.99   # part maximale d'une même valeur dans une colonne
+CORR_THRESHOLD = 0.95   # au-delà, deux variables sont jugées redondantes
+SKEW_THRESHOLD = 1.0    # au-delà, log1p est appliqué
