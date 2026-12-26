@@ -9,12 +9,34 @@ import numpy as np
 import pandas as pd
 
 from src import config
+from src.data.clean import SENTINELS
+from src.data.load import load_raw
 
 
 def save(fig, name):
     fig.tight_layout()
     fig.savefig(config.RESULTS_DIR / name, dpi=150)
     plt.close(fig)
+
+
+def quality_report():
+    """Bilan de qualité des données brutes, avant tout nettoyage."""
+    raw = load_raw()
+    X = raw.drop(columns=config.TARGET)
+    numeric = X.drop(columns=SENTINELS)
+    duplicated = raw.duplicated()
+    report = pd.Series({
+        "lignes": len(raw),
+        "valeurs_manquantes": int(X.isna().sum().sum()),
+        "valeurs_infinies": int(np.isinf(X).sum().sum()),
+        "valeurs_negatives_hors_Init_Win": int((numeric < 0).sum().sum()),
+        "doublons_complets": int(duplicated.sum()),
+        "colonnes_constantes": int((X.nunique(dropna=False) <= 1).sum()),
+    }, name="nombre")
+    config.RESULTS_DIR.mkdir(exist_ok=True)
+    report.to_csv(config.RESULTS_DIR / "rapport_qualite.csv")
+    print("Données brutes :")
+    print(report.to_string())
 
 
 def explore():
@@ -78,4 +100,5 @@ def explore():
 
 
 if __name__ == "__main__":
+    quality_report()
     explore()

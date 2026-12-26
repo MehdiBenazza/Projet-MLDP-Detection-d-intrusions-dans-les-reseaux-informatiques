@@ -20,14 +20,15 @@ def clean(df):
     for c in df.select_dtypes("float").columns:
         df[c] = df[c].replace([np.inf, -np.inf], np.nan)
 
-    df = df.drop_duplicates()
     features = [c for c in df.columns if c != config.TARGET]
+    cols = [c for c in features if c not in SENTINELS]
+    df[cols] = df[cols].mask(df[cols] < 0)
+
+    df = df.drop_duplicates()
     conflict = df.duplicated(subset=features, keep=False)  # mêmes valeurs, labels différents
     print("Lignes contradictoires retirées :", int(conflict.sum()))
     df = df[~conflict].copy()
 
-    cols = [c for c in features if c not in SENTINELS]
-    df[cols] = df[cols].mask(df[cols] < 0)
 
     config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     df.to_parquet(config.PROCESSED_DIR / "clean_data.parquet")
