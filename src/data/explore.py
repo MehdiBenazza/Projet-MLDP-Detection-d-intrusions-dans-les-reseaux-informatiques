@@ -98,6 +98,15 @@ def explore():
     ax.set_title("Corrélations (échantillon des données nettoyées)")
     fig.colorbar(image)
     save(fig, "correlations.png")
+
+    freq = X.apply(lambda s: s.value_counts(normalize=True, dropna=False).iloc[0])
+    quasi = freq[(freq > config.QUASI_CONSTANT) & (X.nunique(dropna=False) > 1)]
+    quasi.rename("part_valeur_dominante").to_csv(config.RESULTS_DIR / "quasi_constantes.csv")
+    corr = sample.corr().abs()
+    pairs = corr.where(np.triu(np.ones(corr.shape, dtype=bool), k=1)).stack()
+    pairs = pairs[pairs > config.CORR_THRESHOLD].sort_values(ascending=False)
+    pairs.rename("correlation").to_csv(config.RESULTS_DIR / "paires_correlees.csv")
+    print("Quasi-constantes :", len(quasi), "| paires très corrélées :", len(pairs))
     print("Figures et tableaux enregistrés dans", config.RESULTS_DIR)
 
 
