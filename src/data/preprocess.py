@@ -15,9 +15,6 @@ from src import config
 from src.data.clean import SENTINELS
 from src.data.split import split_and_sample
 
-SKEW_THRESHOLD = 1.0
-CORR_THRESHOLD = 0.95
-
 
 def preprocess(X_train, X_test, y_train, y_test):
     """Ajuste sur le train uniquement, puis transforme train et test.
@@ -37,7 +34,7 @@ def preprocess(X_train, X_test, y_train, y_test):
     for X in (X_train, X_test):
         X[shifted] = X[shifted] + 1
     skew = X_train.skew()
-    logged = [c for c in cols if skew[c] > SKEW_THRESHOLD and X_train[c].min() >= 0]
+    logged = [c for c in cols if skew[c] > config.SKEW_THRESHOLD and X_train[c].min() >= 0]
     for X in (X_train, X_test):
         X[logged] = np.log1p(X[logged].clip(lower=0))
 
@@ -45,7 +42,7 @@ def preprocess(X_train, X_test, y_train, y_test):
     corr = X_train.corr().abs()
     selected = []
     for c in cols:
-        if not (corr.loc[c, selected] > CORR_THRESHOLD).any():
+        if not (corr.loc[c, selected] > config.CORR_THRESHOLD).any():
             selected.append(c)
     X_train, X_test = X_train[selected], X_test[selected]
 
