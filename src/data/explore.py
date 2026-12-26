@@ -60,8 +60,10 @@ def explore():
     table = pd.DataFrame({"pct_total": 100 * out.mean(),
                           "pct_benign": 100 * out[~attack].mean(),
                           "pct_attack": 100 * out[attack].mean()})
+    table.loc[iqr == 0] = np.nan  # IQR nul : la règle ne permet pas de mesurer
     table = table.sort_values("pct_total", ascending=False)
-    table.to_csv(config.RESULTS_DIR / "valeurs_aberrantes.csv")
+    table.to_csv(config.RESULTS_DIR / "valeurs_aberrantes.csv", na_rep="non mesuré")
+    print("Colonnes non mesurées (IQR nul) :", int((iqr == 0).sum()))
     print(table.head(10).round(2).to_string())
     print("Lignes avec au moins une valeur aberrante (%) :",
           round(100 * out.any(axis=1).mean(), 2))
@@ -96,6 +98,15 @@ def explore():
     ax.set_title("Corrélations (échantillon des données nettoyées)")
     fig.colorbar(image)
     save(fig, "correlations.png")
+
+    freq = X.apply(lambda s: s.value_counts(normalize=True, dropna=False).iloc[0])
+    quasi = freq[(freq > config.QUASI_CONSTANT) & (X.nunique(dropna=False) > 1)]
+    quasi.rename("part_valeur_dominante").to_csv(config.RESULTS_DIR / "quasi_constantes.csv")
+    corr = sample.corr().abs()
+    pairs = corr.where(np.triu(np.ones(corr.shape, dtype=bool), k=1)).stack()
+    pairs = pairs[pairs > config.CORR_THRESHOLD].sort_values(ascending=False)
+    pairs.rename("correlation").to_csv(config.RESULTS_DIR / "paires_correlees.csv")
+    print("Quasi-constantes :", len(quasi), "| paires très corrélées :", len(pairs))
     print("Figures et tableaux enregistrés dans", config.RESULTS_DIR)
 
 
