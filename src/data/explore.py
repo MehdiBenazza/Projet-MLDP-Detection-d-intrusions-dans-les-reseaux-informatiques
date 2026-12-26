@@ -60,8 +60,10 @@ def explore():
     table = pd.DataFrame({"pct_total": 100 * out.mean(),
                           "pct_benign": 100 * out[~attack].mean(),
                           "pct_attack": 100 * out[attack].mean()})
+    table.loc[iqr == 0] = np.nan  # IQR nul : la règle ne permet pas de mesurer
     table = table.sort_values("pct_total", ascending=False)
-    table.to_csv(config.RESULTS_DIR / "valeurs_aberrantes.csv")
+    table.to_csv(config.RESULTS_DIR / "valeurs_aberrantes.csv", na_rep="non mesuré")
+    print("Colonnes non mesurées (IQR nul) :", int((iqr == 0).sum()))
     print(table.head(10).round(2).to_string())
     print("Lignes avec au moins une valeur aberrante (%) :",
           round(100 * out.any(axis=1).mean(), 2))
